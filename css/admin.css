@@ -1,0 +1,35 @@
+/* --kartuLogin-- */
+
+.center { display: grid; place-items: center; padding: 20px; }
+
+.card { width: 100%; max-width: 360px; display: grid; gap: 14px; padding: 30px 24px; background: var(--surface); border-radius: var(--radius); text-align: center; animation: pop .5s ease both; }
+
+.card h1 i { color: var(--primary); }
+
+@keyframes pop { from { opacity: 0; transform: translateY(30px) scale(.96); } }
+
+/* --panelAdmin-- */
+
+.panel { max-width: 560px; margin: auto; padding: 28px 20px 120px; display: grid; gap: 18px; }
+
+.panel form { display: grid; gap: 12px; }
+
+label { display: grid; gap: 8px; color: var(--muted); font-size: 14px; margin-top: 8px; }
+
+input[type="file"] { font-size: 13px; }
+
+textarea { resize: vertical; }
+
+.status { color: var(--muted); min-height: 1.2em; }
+
+/* --daftarTerbit-- */
+
+.list { list-style: none; display: grid; gap: 8px; }
+
+.list li { display: flex; align-items: center; gap: 12px; }
+
+.list span.meta { flex: 1; min-width: 0; display: grid; }
+
+.meta b, .meta small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.meta small { color: var(--muted); }
