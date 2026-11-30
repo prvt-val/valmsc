@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Panel Admin — valmsc</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..800&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <script src="js/transition.js"></script>
+
+  <main id="panel" class="panel" hidden>
+    <h1>Tambah lagu</h1>
+
+    <form id="form">
+      <input id="title" placeholder="Judul lagu" maxlength="120" required>
+      <input id="artist" placeholder="Nama artis" maxlength="120" required>
+
+      <label>File lagu (maks. 15 MB)<input id="audioFile" type="file" accept="audio/*"></label>
+      <input id="audioUrl" type="url" placeholder="atau URL lagu (https://...)">
+
+      <label>Cover (opsional)<input id="coverFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
+      <input id="coverUrl" type="url" placeholder="atau URL cover (https://...)">
+
+      <textarea id="lyrics" rows="8" maxlength="10000" placeholder="Lirik. Untuk lirik berjalan: [00:12] teks baris"></textarea>
+
+      <button class="btn"><i class="fa-solid fa-check"></i> Terbitkan lagu</button>
+      <p id="status" class="status" role="status"></p>
+    </form>
+
+    <h2>Lagu terbit</h2>
+    <ul id="list" class="list"></ul>
+  </main>
+
+  <nav class="nav">
+    <a href="app.html" data-page="Musik"><i class="fa-solid fa-music"></i> Lihat web</a>
+    <button id="logout"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button>
+  </nav>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Musik — valmsc</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..800&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <script src="js/transition.js"></script>
+
+  <main class="page">
+    <h1>Musik</h1>
+    <input id="search" type="search" placeholder="Cari judul atau artis" aria-label="Cari lagu">
+    <p id="status" class="status" hidden></p>
+    <ul id="list" class="list">
+      <li class="skeleton"></li><li class="skeleton"></li><li class="skeleton"></li>
+    </ul>
+  </main>
+
+  <!-- --pemutarPenuh-- -->
+
+  <section id="sheet" class="sheet" aria-label="Pemutar">
+    <button id="close" class="icon-btn" aria-label="Tutup"><i class="fa-solid fa-chevron-down"></i></button>
+    <div id="art" class="art"></div>
+    <h2 id="title"></h2>
+    <p id="artist" class="muted"></p>
+    <div id="lyrics" class="lyrics"></div>
+    <input id="seek" class="seek" type="range" min="0" max="100" value="0" aria-label="Posisi lagu">
+    <div class="time"><span id="now">0:00</span><span id="total">0:00</span></div>
+    <div class="controls">
+      <button id="prev" class="icon-btn" aria-label="Sebelumnya"><i class="fa-solid fa-backward-step"></i></button>
+      <button id="play" class="btn play" aria-label="Putar atau jeda"><i class="fa-solid fa-play"></i></button>
+      <button id="next" class="icon-btn" aria-label="Berikutnya"><i class="fa-solid fa-forward-step"></i></button>
+    </div>
+  </section>
+
+  <!-- --pemutarMini-- -->
+
+  <div id="mini" class="mini" hidden>
+    <button id="open" class="mini-info"></button>
+    <button id="miniPlay" class="icon-btn" aria-label="Putar atau jeda"><i class="fa-solid fa-play"></i></button>
+  </div>
+
+  <nav class="nav">
+    <a href="index.html" data-page="Beranda"><i class="fa-solid fa-house"></i> Beranda</a>
+    <a class="active" href="app.html"><i class="fa-solid fa-music"></i> Musik</a>
+  </nav>
+
+  <audio id="audio" preload="metadata"></audio>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
