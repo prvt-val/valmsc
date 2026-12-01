@@ -22,6 +22,8 @@ textarea { resize: vertical; }
 
 .status { color: var(--muted); min-height: 1.2em; }
 
+.ghost { padding: 13px; background: var(--surface-2); }
+
 /* --daftarTerbit-- */
 
 .list { list-style: none; display: grid; gap: 8px; }
