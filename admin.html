@@ -14,7 +14,7 @@
   <script src="js/transition.js"></script>
 
   <main id="panel" class="panel" hidden>
-    <h1>Tambah lagu</h1>
+    <h1 id="heading">Tambah lagu</h1>
 
     <form id="form">
       <input id="title" placeholder="Judul lagu" maxlength="120" required>
@@ -28,7 +28,8 @@
 
       <textarea id="lyrics" rows="8" maxlength="10000" placeholder="Lirik. Untuk lirik berjalan: [00:12] teks baris"></textarea>
 
-      <button class="btn"><i class="fa-solid fa-check"></i> Terbitkan lagu</button>
+      <button id="submit" class="btn"><i class="fa-solid fa-check"></i> <span id="submitText">Terbitkan lagu</span></button>
+      <button id="cancel" type="button" class="ghost" hidden>Batal edit</button>
       <p id="status" class="status" role="status"></p>
     </form>
 
