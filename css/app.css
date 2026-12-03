@@ -48,11 +48,17 @@
 
 .sheet > .lyrics { flex: 1; min-height: 0; overflow-y: auto; text-align: left; background: var(--surface); border-radius: var(--radius); padding: 22px; line-height: 1.35; }
 
-.lyrics p { color: #7d6e66; font-size: 24px; font-weight: 800; margin-bottom: 16px; white-space: pre-wrap; transition: color .3s; }
+.lyrics p { color: var(--muted); font-size: 26px; font-weight: 800; margin-bottom: 20px; white-space: pre-wrap; }
 
-.lyrics p:has(~ p.on) { color: var(--muted); }
+.lyrics.synced p { transform: scale(.9); transform-origin: left center; transition: transform .45s cubic-bezier(.22,1,.36,1), opacity .45s; opacity: .45; }
 
-.lyrics p.on { color: #fff; }
+.lyrics.synced p.past { opacity: .3; }
+
+.lyrics.synced p.on { transform: none; opacity: 1; }
+
+.lyrics.synced::after { content: ""; display: block; height: 60%; }
+
+.word { --fill: 0%; background: linear-gradient(90deg, #fff var(--fill), #7d6e66 var(--fill)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 .seek { padding: 0; accent-color: var(--primary); background: transparent; }
 
