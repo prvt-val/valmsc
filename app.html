@@ -25,9 +25,13 @@
 
   <section id="sheet" class="sheet" aria-label="Pemutar">
     <button id="close" class="icon-btn" aria-label="Tutup"><i class="fa-solid fa-chevron-down"></i></button>
-    <div id="art" class="art"></div>
-    <h2 id="title"></h2>
-    <p id="artist" class="muted"></p>
+    <div class="now-head">
+      <div id="art" class="art"></div>
+      <div class="now-text">
+        <h2 id="title"></h2>
+        <p id="artist" class="muted"></p>
+      </div>
+    </div>
     <div id="lyrics" class="lyrics"></div>
     <input id="seek" class="seek" type="range" min="0" max="100" value="0" aria-label="Posisi lagu">
     <div class="time"><span id="now">0:00</span><span id="total">0:00</span></div>
