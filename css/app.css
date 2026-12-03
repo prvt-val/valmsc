@@ -42,13 +42,21 @@
 
 .sheet > .icon-btn { align-self: flex-start; width: 44px; }
 
-.sheet > .art { width: min(52vw, 26dvh); flex: none; }
+.now-head { display: flex; align-items: center; gap: 14px; flex: none; }
 
-.art .cover { width: 100%; height: auto; aspect-ratio: 1; border-radius: var(--radius); font-size: 48px; }
+.sheet > .now-head { text-align: left; }
 
-.sheet > .lyrics { flex: 1; min-height: 0; overflow-y: auto; text-align: left; background: var(--surface); border-radius: var(--radius); padding: 22px; line-height: 1.35; }
+.now-head .art { width: 72px; flex: none; }
 
-.lyrics p { color: var(--muted); font-size: 26px; font-weight: 800; margin-bottom: 20px; white-space: pre-wrap; }
+.now-text { min-width: 0; }
+
+.now-text h2 { font-size: 20px; }
+
+.art .cover { width: 100%; height: auto; aspect-ratio: 1; border-radius: 18px; font-size: 28px; }
+
+.sheet > .lyrics { flex: 1; min-height: 0; overflow-y: auto; text-align: left; background: var(--surface); border-radius: var(--radius); padding: 22px 20px; line-height: 1.35; }
+
+.lyrics p { color: var(--muted); font-size: 24px; font-weight: 800; margin-bottom: 20px; white-space: pre-wrap; }
 
 .lyrics.synced p { transform: scale(.9); transform-origin: left center; transition: transform .45s cubic-bezier(.22,1,.36,1), opacity .45s; opacity: .45; }
 
