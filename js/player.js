@@ -228,21 +228,102 @@ audio.onended = () => {
 /* --previewHtml-- */
 
 const viewer = document.createElement("div");
+viewer.className = "viewer";
 viewer.hidden = true;
-viewer.style.cssText = "position:fixed;inset:0;z-index:40;background:#0a0a0a;display:flex;flex-direction:column;gap:10px;padding:12px";
-viewer.innerHTML = `<div style="display:flex;gap:10px"><button type="button" class="btn">Jalankan</button><button type="button" class="ghost" style="padding:10px 16px;background:#111">Tutup</button></div>
-<textarea aria-label="Kode HTML" placeholder="Tempel kode HTML di sini..." spellcheck="false" style="flex:1;font:13px monospace;resize:none"></textarea>
-<iframe title="Hasil" sandbox="allow-scripts allow-modals" style="flex:1;border:3px solid #fff;background:#fff"></iframe>`;
+viewer.innerHTML = `<div class="v-bar"><button type="button" data-v="kode">Kode</button><button type="button" data-v="hasil">▶ Hasil</button><button type="button" data-v="tutup">Tutup</button></div>
+<div class="v-chips"></div>
+<div class="v-edit"><pre aria-hidden="true"></pre><textarea aria-label="Kode HTML" placeholder="Tulis kode HTML..." spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div>
+<iframe title="Hasil" sandbox="allow-scripts allow-modals" hidden></iframe>`;
 document.body.append(viewer);
-const [runHtml, closeHtml] = viewer.querySelectorAll("button");
-runHtml.onclick = () => (viewer.querySelector("iframe").srcdoc = viewer.querySelector("textarea").value);
-closeHtml.onclick = () => {
-  viewer.hidden = true;
-  viewer.querySelector("iframe").srcdoc = "";
+
+const part = (q) => viewer.querySelector(q);
+const code = part("textarea");
+const paint = part("pre");
+const frame = part("iframe");
+
+// semua teks di-escape sebelum diberi warna
+const escapeHtml = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+function colorize() {
+  const src = code.value;
+  const pattern = /(<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/)|("[^"\n]*"|'[^'\n]*')|(<\/?[\w!-]*|\/?>)|([\w-]+)(?=\s*=|\s*:)|(#[\da-fA-F]{3,8}\b|\b\d+(?:px|%|em|rem|s)?\b)|\b(const|let|var|function|return|if|else|for)\b/g;
+  let out = "";
+  let last = 0;
+  for (const m of src.matchAll(pattern)) {
+    const kind = m[1] ? "c" : m[2] ? "s" : m[3] ? "t" : m[4] ? "a" : m[5] ? "n" : "k";
+    out += escapeHtml(src.slice(last, m.index)) + `<span class="h-${kind}">${escapeHtml(m[0])}</span>`;
+    last = m.index + m[0].length;
+  }
+  paint.innerHTML = out + escapeHtml(src.slice(last)) + "\n ";
+  paint.scrollTop = code.scrollTop;
+  paint.scrollLeft = code.scrollLeft;
+}
+code.oninput = colorize;
+code.onscroll = () => {
+  paint.scrollTop = code.scrollTop;
+  paint.scrollLeft = code.scrollLeft;
 };
+
+function showCode() {
+  frame.hidden = true;
+  frame.removeAttribute("src");
+  part(".v-edit").hidden = false;
+  part(".v-chips").hidden = false;
+}
+
+// preview.html punya aturan keamanan sendiri, jadi CSS dan JS buatanmu bisa jalan
+function showResult() {
+  part(".v-edit").hidden = true;
+  part(".v-chips").hidden = true;
+  frame.hidden = false;
+  frame.onload = () => frame.contentWindow.postMessage({ html: code.value }, "*");
+  frame.src = "preview.html?" + Date.now();
+}
+
+part('[data-v="kode"]').onclick = showCode;
+part('[data-v="hasil"]').onclick = showResult;
+part('[data-v="tutup"]').onclick = () => {
+  showCode();
+  viewer.hidden = true;
+};
+
+// "|" adalah posisi kursor setelah disisipkan
+const TEMPLATES = {
+  "Halaman": '<!DOCTYPE html>\n<html>\n<head>\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <style>\n    body { background: #111; color: white; }\n  </style>\n</head>\n<body>\n  |\n</body>\n</html>',
+  "<h1>": "<h1>|</h1>",
+  "<h2>": "<h2>|</h2>",
+  "<p>": "<p>|</p>",
+  "<a>": '<a href="|">link</a>',
+  "<img>": '<img src="|" alt="" width="200">',
+  "<div>": "<div>|</div>",
+  "<button>": "<button>|</button>",
+  "<ul>": "<ul>\n  <li>|</li>\n</ul>",
+  "<style>": "<style>\n  |\n</style>",
+  "<script>": "<script>\n  |\n</scr" + "ipt>",
+  "<video>": '<video src="|" autoplay muted loop playsinline width="100%"></video>',
+  "{ }": "{ | }",
+  '" "': '"|"'
+};
+for (const [label, snippet] of Object.entries(TEMPLATES)) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = label;
+  b.onpointerdown = (e) => e.preventDefault();
+  b.onclick = () => {
+    const start = code.selectionStart;
+    const [before, after] = snippet.split("|");
+    code.setRangeText(before + after, start, code.selectionEnd, "end");
+    code.focus();
+    code.selectionStart = code.selectionEnd = start + before.length;
+    colorize();
+  };
+  part(".v-chips").append(b);
+}
 
 const openHtml = document.createElement("button");
 openHtml.type = "button";
 openHtml.textContent = "</> HTML";
-openHtml.onclick = () => (viewer.hidden = false);
+openHtml.onclick = () => {
+  viewer.hidden = false;
+  colorize();
+};
 document.querySelector(".nav").append(openHtml);
