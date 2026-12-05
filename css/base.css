@@ -153,3 +153,15 @@ html body .v-edit pre, html body .v-edit textarea { position: absolute; inset: 0
 html body .v-edit textarea { background: transparent; color: transparent; caret-color: #fff; resize: none; }
 .viewer iframe { flex: 1; width: 100%; border: 3px solid #fff; background: #fff; }
 .h-t { color: #ff6b6b; } .h-a { color: #ffd43b; } .h-s { color: #8ce99a; } .h-n { color: #74c0fc; } .h-k { color: #da77f2; } .h-c { color: #868e96; }
+
+/* --viewerLuas-- */
+
+html body .viewer { gap: 4px; padding: 4px 0; bottom: auto; height: 100dvh; }
+.viewer > .v-bar, .viewer > .v-chips { padding: 0 4px; gap: 4px; flex: none; }
+html body .viewer button { padding: 7px 10px; font-size: 13px; }
+html body .v-edit, html body .viewer iframe { border-width: 2px 0; min-height: 0; }
+html body .v-edit pre, html body .v-edit textarea { padding: 6px; font-size: 13px; }
+.viewer.full { padding: 0; gap: 0; }
+.viewer.full > .v-chips, .viewer.full > .v-bar:last-child { display: none; }
+.viewer.full > .v-bar:first-child { padding: 2px 4px; }
+html body .viewer.full > .v-bar:first-child button { padding: 4px; font-size: 12px; }
