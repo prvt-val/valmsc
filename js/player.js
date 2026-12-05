@@ -225,12 +225,22 @@ audio.onended = () => {
   } else nextSong(true);
 };
 
+/* --ikonSvg-- */
+
+const svg = (d) => `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${d}"/></svg>`;
+const ICON = {
+  play: svg("M8 5v14l11-7z"),
+  pause: svg("M6 5h4v14H6zM14 5h4v14h-4z"),
+  prev: svg("M6 5h2v14H6zM20 5v14L9 12z"),
+  next: svg("M16 5h2v14h-2zM4 5v14l11-7z")
+};
+
 /* --previewHtml-- */
 
 const viewer = document.createElement("div");
 viewer.className = "viewer";
 viewer.hidden = true;
-viewer.innerHTML = `<div class="v-bar"><button type="button" data-v="kode">Kode</button><button type="button" data-v="hasil">▶ Hasil</button><button type="button" data-v="tutup">Tutup</button></div>
+viewer.innerHTML = `<div class="v-bar"><button type="button" data-v="kode">Kode</button><button type="button" data-v="hasil">${ICON.play} Hasil</button><button type="button" data-v="tutup">Tutup</button></div>
 <div class="v-chips"></div>
 <div class="v-edit"><pre aria-hidden="true"></pre><textarea aria-label="Kode HTML" placeholder="Tulis kode HTML..." spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div>
 <iframe title="Hasil" sandbox="allow-scripts allow-modals" hidden></iframe>`;
@@ -327,3 +337,61 @@ openHtml.onclick = () => {
   colorize();
 };
 document.querySelector(".nav").append(openHtml);
+
+/* --musikSambilNgoding-- */
+
+const musicBar = document.createElement("div");
+musicBar.className = "v-bar";
+
+const picker = document.createElement("select");
+picker.setAttribute("aria-label", "Pilih lagu");
+picker.style.cssText = "flex:1;min-width:0;padding:8px;background:#111;color:#ffdd00;border:2px solid #fff;font-family:monospace";
+
+function musicButton(label, name, action) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.innerHTML = label;
+  b.setAttribute("aria-label", name);
+  b.style.flex = "none";
+  b.onclick = action;
+  return b;
+}
+
+// songs berasal dari app.js
+function fillPicker() {
+  const playing = queue[current];
+  picker.replaceChildren(new Option("Pilih lagu", ""), ...songs.map((s, i) => new Option(s.title + " - " + s.artist, i)));
+  if (playing) picker.value = String(songs.findIndex((s) => s.id === playing.id));
+}
+
+function playFirstOr(action) {
+  if (current >= 0) return action();
+  queue = songs;
+  playSong(0);
+}
+
+picker.onfocus = () => {
+  if (picker.options.length !== songs.length + 1) fillPicker();
+};
+picker.onchange = () => {
+  if (picker.value === "") return;
+  queue = songs;
+  playSong(Number(picker.value));
+};
+
+const musicToggle = musicButton(ICON.play, "Putar atau jeda", () => playFirstOr(toggle));
+musicBar.append(
+  picker,
+  musicButton(ICON.prev, "Sebelumnya", () => playFirstOr(() => playSong(current - 1))),
+  musicToggle,
+  musicButton(ICON.next, "Berikutnya", () => playFirstOr(() => nextSong(false)))
+);
+viewer.append(musicBar);
+
+audio.addEventListener("play", () => (musicToggle.innerHTML = ICON.pause));
+audio.addEventListener("pause", () => (musicToggle.innerHTML = ICON.play));
+document.addEventListener("songchange", fillPicker);
+openHtml.addEventListener("click", () => {
+  fillPicker();
+  musicToggle.innerHTML = audio.paused ? ICON.play : ICON.pause;
+});
