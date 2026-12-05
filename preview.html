@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  addEventListener("message", (e) => {
+    if (e.source !== parent || typeof e.data?.html !== "string") return;
+    document.open();
+    document.write(e.data.html);
+    document.close();
+  }, { once: true });
+</script>
