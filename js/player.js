@@ -417,3 +417,71 @@ if (window.visualViewport) {
   visualViewport.addEventListener("scroll", fit);
   fit();
 }
+
+/* --editDiPreview-- */
+
+// Saat mode edit, script buatan pengguna dimatikan sementara supaya tidak ikut tersimpan hasilnya
+function switchScripts(html, off) {
+  const box = document.createElement("template");
+  box.innerHTML = html;
+  box.content.querySelectorAll("*").forEach((node) => {
+    if (node.tagName === "SCRIPT") {
+      if (off) {
+        node.setAttribute("data-type", node.getAttribute("type") || "");
+        node.setAttribute("type", "text/off");
+      } else if (node.hasAttribute("data-type")) {
+        const type = node.getAttribute("data-type");
+        type ? node.setAttribute("type", type) : node.removeAttribute("type");
+        node.removeAttribute("data-type");
+      }
+    }
+    [...node.attributes].forEach(({ name, value }) => {
+      const from = off ? /^on/ : /^data-off-on/;
+      if (!from.test(name)) return;
+      node.setAttribute(off ? "data-off-" + name : name.slice(9), value);
+      node.removeAttribute(name);
+    });
+  });
+  return box.innerHTML;
+}
+
+// hanya isi <body> yang diubah; bagian lain dari kode dibiarkan persis
+function splitCode(src) {
+  const open = src.match(/<body\b[^>]*>/i);
+  if (!open) return ["", src, ""];
+  const start = open.index + open[0].length;
+  const end = src.toLowerCase().lastIndexOf("</body>");
+  const stop = end < start ? src.length : end;
+  return [src.slice(0, start), src.slice(start, stop), src.slice(stop)];
+}
+
+let editParts = null;
+const editHelper = '<script>addEventListener("DOMContentLoaded",()=>{document.body.contentEditable="true";document.body.addEventListener("input",()=>parent.postMessage({edited:document.body.innerHTML},"*"));addEventListener("click",e=>e.preventDefault(),true)})</scr' + 'ipt>';
+
+const editButton = document.createElement("button");
+editButton.type = "button";
+editButton.textContent = "Edit";
+editButton.onclick = () => {
+  const [head, body, tail] = splitCode(code.value);
+  editParts = [head, tail];
+  const doctype = head.match(/^\s*<!doctype[^>]*>/i)?.[0] || "<!DOCTYPE html>";
+  const headOnly = head.replace(/^\s*<!doctype[^>]*>/i, "").replace(/<script\b[\s\S]*?<\/script>/gi, "");
+  // teks kosong diberi satu baris agar tetap bisa diketik
+  const page = doctype + editHelper + (head ? headOnly : '<meta name="viewport" content="width=device-width, initial-scale=1">') + switchScripts(body || "<p>Ketik di sini</p>", true);
+  part(".v-edit").hidden = true;
+  part(".v-chips").hidden = true;
+  frame.hidden = false;
+  frame.onload = () => frame.contentWindow.postMessage({ html: page }, "*");
+  frame.src = "preview.html?" + Date.now();
+};
+part(".v-bar").insertBefore(editButton, fullButton);
+
+addEventListener("message", (e) => {
+  if (!editParts || e.source !== frame.contentWindow || typeof e.data?.edited !== "string") return;
+  code.value = editParts[0] + switchScripts(e.data.edited, false) + editParts[1];
+  colorize();
+});
+
+// keluar dari mode edit saat pindah ke Kode, Hasil, atau Tutup
+["kode", "hasil", "tutup"].forEach((name) =>
+  part(`[data-v="${name}"]`).addEventListener("click", () => (editParts = null)));
