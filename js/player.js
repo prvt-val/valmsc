@@ -395,3 +395,25 @@ openHtml.addEventListener("click", () => {
   fillPicker();
   musicToggle.innerHTML = audio.paused ? ICON.play : ICON.pause;
 });
+
+/* --layarLuas-- */
+
+const fullButton = document.createElement("button");
+fullButton.type = "button";
+fullButton.textContent = "Penuh";
+fullButton.onclick = () => {
+  const full = viewer.classList.toggle("full");
+  fullButton.textContent = full ? "Kecilkan" : "Penuh";
+};
+part(".v-bar").insertBefore(fullButton, part('[data-v="tutup"]'));
+
+// tinggi viewer mengikuti ruang yang tersisa saat keyboard HP muncul
+if (window.visualViewport) {
+  const fit = () => {
+    viewer.style.height = visualViewport.height + "px";
+    viewer.style.top = visualViewport.offsetTop + "px";
+  };
+  visualViewport.addEventListener("resize", fit);
+  visualViewport.addEventListener("scroll", fit);
+  fit();
+}
