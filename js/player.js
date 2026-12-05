@@ -467,7 +467,7 @@ editButton.onclick = () => {
   const doctype = head.match(/^\s*<!doctype[^>]*>/i)?.[0] || "<!DOCTYPE html>";
   const headOnly = head.replace(/^\s*<!doctype[^>]*>/i, "").replace(/<script\b[\s\S]*?<\/script>/gi, "");
   // teks kosong diberi satu baris agar tetap bisa diketik
-  const page = doctype + editHelper + (head ? headOnly : '<meta name="viewport" content="width=device-width, initial-scale=1">') + switchScripts(body || "<p>Ketik di sini</p>", true);
+  const page = doctype + editHelper + (head ? headOnly : '<meta name="viewport" content="width=device-width, initial-scale=1">') + switchScripts(body.trim() ? body : "<p>Ketik di sini</p>", true);
   part(".v-edit").hidden = true;
   part(".v-chips").hidden = true;
   frame.hidden = false;
@@ -676,7 +676,7 @@ makeMenu("Proyek", {
   "Kode baru": () => {
     if (code.value.trim() && !confirm("Kosongkan kode?")) return;
     projectName = "";
-    setCode("");
+    setCode(SKELETON);
   }
 });
 
@@ -730,4 +730,16 @@ code.addEventListener("keydown", (e) => {
   if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "z") return;
   e.preventDefault();
   e.shiftKey ? redo() : undo();
+});
+
+/* --kerangkaAwal-- */
+
+const SKELETON = '<!DOCTYPE html>\n<html lang="id">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>Web Gua</title>\n  <style>\n    body { font-family: sans-serif; }\n  </style>\n</head>\n<body>\n  \n</body>\n</html>';
+
+// editor yang masih kosong langsung diisi kerangka HTML, kursor ada di dalam <body>
+openHtml.addEventListener("click", () => {
+  if (code.value.trim()) return;
+  setCode(SKELETON);
+  past.splice(0, past.length, SKELETON);
+  code.selectionStart = code.selectionEnd = SKELETON.indexOf("<body>") + 9;
 });
