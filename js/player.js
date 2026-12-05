@@ -593,12 +593,31 @@ makeMenu("+ Tambah", {
   }
 });
 
+const FONTS = ["Bangers", "Oswald", "Poppins", "Pacifico", "Lobster", "Bebas Neue", "Press Start 2P", "Permanent Marker", "Comic Neue", "Space Grotesk", "Archivo Black", "Dancing Script", "Orbitron", "Creepster", "Special Elite", "serif", "sans-serif", "monospace", "cursive"];
+
+function addFont() {
+  const target = ask("Elemen mana? (body, h1, h2, p, button)", "h1");
+  if (!target) return;
+  const pick = ask("Nomor font, atau ketik nama font Google lain:\n" + FONTS.map((f, i) => i + 1 + ". " + f).join("\n"));
+  const name = (FONTS[Number(pick) - 1] || pick).replace(/[^a-zA-Z0-9 -]/g, "").trim();
+  if (!name) return;
+  const builtIn = ["serif", "sans-serif", "monospace", "cursive"].includes(name);
+  if (!builtIn) {
+    const link = `<link href="https://fonts.googleapis.com/css2?family=${name.replace(/ /g, "+")}&display=swap" rel="stylesheet">`;
+    if (!code.value.includes(link)) {
+      const head = code.value.search(/<\/head>/i);
+      code.value = head >= 0 ? code.value.slice(0, head) + link + "\n" + code.value.slice(head) : link + "\n" + code.value;
+    }
+  }
+  addCss(cssValue(target) + " { font-family: " + (builtIn ? name : "'" + name + "', sans-serif") + "; }");
+}
+
 makeMenu("+ CSS", {
   "Warna teks": styleItem("Warna:", "#ff2e2e", (v) => "color: " + v + ";"),
   "Warna background": styleItem("Warna:", "#111111", (v) => "background: " + v + ";"),
   "Gradient": styleItem("Dua warna, pisah koma:", "#ff90e8, #111111", (v) => "background: linear-gradient(" + v + "); min-height: 100vh;"),
   "Ukuran teks": styleItem("Ukuran (px):", "32", (v) => "font-size: " + parseInt(v, 10) + "px;"),
-  "Font": styleItem("serif, monospace, cursive:", "cursive", (v) => "font-family: " + v + ";"),
+  "Font": addFont,
   "Ke tengah": styleItem("", "", () => "display: block; width: fit-content; margin-left: auto; margin-right: auto;"),
   "Neo brutalism": styleItem("", "", () => "border: 3px solid black; box-shadow: 6px 6px 0 black; padding: 10px 16px; background: #ff90e8; color: black;"),
   "Sudut bulat": styleItem("Bulat (px):", "16", (v) => "border-radius: " + parseInt(v, 10) + "px;"),
@@ -670,3 +689,45 @@ setInterval(() => {
     localStorage.setItem("viewerDraft", code.value);
   } catch {}
 }, 2000);
+
+/* --undoRedo-- */
+
+const past = [code.value];
+let future = [];
+
+// dicatat setelah berhenti mengetik sebentar, jadi undo tidak per huruf
+function remember() {
+  if (code.value === past[past.length - 1]) return;
+  past.push(code.value);
+  if (past.length > 100) past.shift();
+  future = [];
+}
+setInterval(remember, 600);
+
+function undo() {
+  remember();
+  if (past.length < 2) return;
+  future.push(past.pop());
+  setCode(past[past.length - 1]);
+}
+
+function redo() {
+  remember();
+  if (!future.length) return;
+  past.push(future.pop());
+  setCode(past[past.length - 1]);
+}
+
+[
+  ["Sebelumnya (undo)", "M12.5 8c-2.65 0-5.05 1-6.9 2.6L2 7v9h9l-3.62-3.62C8.77 11.22 10.54 10.5 12.5 10.5c3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z", undo],
+  ["Ulangi (redo)", "M18.4 10.6C16.55 9 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.97 7.22L3.9 16c1.05-3.19 4.06-5.5 7.6-5.5 1.96 0 3.73.72 5.12 1.88L13 16h9V7z", redo]
+].forEach(([name, shape, action], i) => {
+  const button = musicButton(svg(shape), name, action);
+  toolBar.insertBefore(button, toolBar.children[i]);
+});
+
+code.addEventListener("keydown", (e) => {
+  if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "z") return;
+  e.preventDefault();
+  e.shiftKey ? redo() : undo();
+});
