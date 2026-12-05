@@ -485,3 +485,188 @@ addEventListener("message", (e) => {
 // keluar dari mode edit saat pindah ke Kode, Hasil, atau Tutup
 ["kode", "hasil", "tutup"].forEach((name) =>
   part(`[data-v="${name}"]`).addEventListener("click", () => (editParts = null)));
+
+/* --menuTambahDanProyek-- */
+
+const toolBar = document.createElement("div");
+toolBar.className = "v-bar v-tools";
+part(".v-bar").after(toolBar);
+
+function makeMenu(title, items) {
+  const menu = document.createElement("select");
+  menu.setAttribute("aria-label", title);
+  menu.style.cssText = "flex:1;min-width:0;padding:7px;background:#111;color:#fff;border:2px solid #fff;font-family:monospace";
+  menu.append(new Option(title, ""), ...Object.keys(items).map((k) => new Option(k, k)));
+  menu.onchange = async () => {
+    const action = items[menu.value];
+    menu.value = "";
+    if (!action) return;
+    try {
+      await action();
+    } catch (err) {
+      alert("Gagal: " + err.message);
+    }
+  };
+  toolBar.append(menu);
+}
+
+const attr = (t) => escapeHtml(t).replace(/"/g, "&quot;");
+const ask = (question, value = "") => (prompt(question, value) || "").trim();
+const cssValue = (t) => t.replace(/[<>{};]/g, "");
+
+// perbarui kotak kode, dan tampilan edit kalau sedang dibuka
+function setCode(text) {
+  code.value = text;
+  colorize();
+  if (editParts) editButton.click();
+}
+
+function addBody(snippet, atStart) {
+  const [head, body, tail] = splitCode(code.value);
+  setCode(head + (atStart ? "\n" + snippet + body : body.replace(/\s*$/, "") + "\n" + snippet + "\n") + tail);
+}
+
+function addCss(rule) {
+  const src = code.value;
+  const close = src.search(/<\/style>/i);
+  if (close >= 0) return setCode(src.slice(0, close) + "  " + rule + "\n" + src.slice(close));
+  const block = "<style>\n  " + rule + "\n</style>\n";
+  const head = src.search(/<\/head>/i);
+  setCode(head >= 0 ? src.slice(0, head) + block + src.slice(head) : block + src);
+}
+
+async function needAdmin() {
+  if (!db) throw new Error("Supabase belum diatur.");
+  const { data } = await db.auth.getSession();
+  if (!data.session) throw new Error("Login admin dulu di halaman login.html, lalu balik ke sini.");
+}
+
+function pickFile(accept) {
+  return new Promise((resolve) => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = accept;
+    input.onchange = () => resolve(input.files[0]);
+    input.click();
+  });
+}
+
+async function uploadMedia(accept) {
+  await needAdmin();
+  const file = await pickFile(accept);
+  if (!file) return "";
+  if (file.size > 15 * 1024 * 1024) throw new Error("Maksimal 15 MB.");
+  const ext = file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g, "");
+  const path = "viewer/" + crypto.randomUUID() + "." + ext;
+  const { error } = await db.storage.from("media").upload(path, file, { contentType: file.type });
+  if (error) throw error;
+  return db.storage.from("media").getPublicUrl(path).data.publicUrl;
+}
+
+const imageTag = (url) => `<img src="${attr(url)}" alt="" style="max-width:100%">`;
+const videoTag = (url) => `<video src="${attr(url)}" controls playsinline style="max-width:100%"></video>`;
+
+function styleItem(question, example, build) {
+  return () => {
+    const target = ask("Elemen mana? (body, h1, h2, p, button, img)", "h1");
+    if (!target) return;
+    const value = question ? ask(question, example) : "";
+    if (question && !value) return;
+    addCss(cssValue(target) + " { " + build(cssValue(value)) + " }");
+  };
+}
+
+makeMenu("+ Tambah", {
+  "Judul": () => { const t = ask("Teks judul:", "Judul"); if (t) addBody("<h1>" + escapeHtml(t) + "</h1>"); },
+  "Paragraf": () => { const t = ask("Teks:", "Halo"); if (t) addBody("<p>" + escapeHtml(t) + "</p>"); },
+  "Button": () => { const t = ask("Teks tombol:", "Klik"); if (t) addBody("<button onclick=\"alert('Halo!')\">" + escapeHtml(t) + "</button>"); },
+  "Button link": () => { const u = ask("Alamat link:", "https://"); if (u.length > 8) addBody(`<a href="${attr(u)}" target="_blank"><button>Buka</button></a>`); },
+  "Gambar (link)": () => { const u = ask("Link gambar:", "https://"); if (u.length > 8) addBody(imageTag(u)); },
+  "Gambar (upload)": async () => { const u = await uploadMedia("image/jpeg,image/png,image/webp,image/gif"); if (u) addBody(imageTag(u)); },
+  "Video (link)": () => { const u = ask("Link mp4:", "https://"); if (u.length > 8) addBody(videoTag(u)); },
+  "Video (upload)": async () => { const u = await uploadMedia("video/mp4,video/webm"); if (u) addBody(videoTag(u)); },
+  "Video background": () => {
+    const u = ask("Link mp4:", "https://");
+    if (u.length <= 8) return;
+    addBody(`<video src="${attr(u)}" autoplay muted loop playsinline class="latar"></video>`, true);
+    addCss(".latar { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }");
+  }
+});
+
+makeMenu("+ CSS", {
+  "Warna teks": styleItem("Warna:", "#ff2e2e", (v) => "color: " + v + ";"),
+  "Warna background": styleItem("Warna:", "#111111", (v) => "background: " + v + ";"),
+  "Gradient": styleItem("Dua warna, pisah koma:", "#ff90e8, #111111", (v) => "background: linear-gradient(" + v + "); min-height: 100vh;"),
+  "Ukuran teks": styleItem("Ukuran (px):", "32", (v) => "font-size: " + parseInt(v, 10) + "px;"),
+  "Font": styleItem("serif, monospace, cursive:", "cursive", (v) => "font-family: " + v + ";"),
+  "Ke tengah": styleItem("", "", () => "display: block; width: fit-content; margin-left: auto; margin-right: auto;"),
+  "Neo brutalism": styleItem("", "", () => "border: 3px solid black; box-shadow: 6px 6px 0 black; padding: 10px 16px; background: #ff90e8; color: black;"),
+  "Sudut bulat": styleItem("Bulat (px):", "16", (v) => "border-radius: " + parseInt(v, 10) + "px;"),
+  "Cahaya teks": styleItem("Warna cahaya:", "hotpink", (v) => "text-shadow: 0 0 8px " + v + ", 0 0 20px " + v + ";")
+});
+
+async function findProjects() {
+  await needAdmin();
+  const { data, error } = await db.from("projects").select("name").order("updated_at", { ascending: false });
+  if (error) throw error;
+  return data.map((p) => p.name);
+}
+
+async function chooseProject(verb) {
+  const names = await findProjects();
+  if (!names.length) throw new Error("Belum ada proyek tersimpan.");
+  const i = ask("Nomor proyek yang mau " + verb + ":\n" + names.map((n, k) => k + 1 + ". " + n).join("\n"));
+  return names[Number(i) - 1];
+}
+
+let projectName = "";
+
+makeMenu("Proyek", {
+  "Simpan online": async () => {
+    const names = await findProjects();
+    const name = ask("Nama proyek:", projectName);
+    if (!name) return;
+    if (names.includes(name) && name !== projectName && !confirm("Timpa " + name + "?")) return;
+    const { error } = await db.from("projects").upsert({ name, code: code.value, updated_at: new Date().toISOString() }, { onConflict: "name" });
+    if (error) throw error;
+    projectName = name;
+    alert("Tersimpan.");
+  },
+  "Buka": async () => {
+    const name = await chooseProject("dibuka");
+    if (!name || (code.value.trim() && !confirm("Ganti kode sekarang?"))) return;
+    const { data, error } = await db.from("projects").select("code").eq("name", name).single();
+    if (error) throw error;
+    projectName = name;
+    setCode(data.code);
+  },
+  "Hapus": async () => {
+    const name = await chooseProject("dihapus");
+    if (!name || !confirm("Hapus " + name + "?")) return;
+    const { error } = await db.from("projects").delete().eq("name", name);
+    if (error) throw error;
+    alert("Terhapus.");
+  },
+  "Download .html": () => {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([code.value], { type: "text/html" }));
+    link.download = (projectName || "proyek") + ".html";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  },
+  "Kode baru": () => {
+    if (code.value.trim() && !confirm("Kosongkan kode?")) return;
+    projectName = "";
+    setCode("");
+  }
+});
+
+// draf disimpan di HP supaya tidak hilang saat halaman di-refresh
+try {
+  code.value = localStorage.getItem("viewerDraft") || "";
+} catch {}
+setInterval(() => {
+  try {
+    localStorage.setItem("viewerDraft", code.value);
+  } catch {}
+}, 2000);
